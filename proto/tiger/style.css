@@ -1,0 +1,16 @@
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#000;overflow:hidden;font:13px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#eef0ea}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+#hud{position:fixed;inset:0;pointer-events:none}
+.title{position:absolute;left:28px;top:22px;letter-spacing:4px;text-shadow:0 1px 8px rgba(0,0,0,.6)}
+.title b{display:block;font-size:15px;font-weight:600}.title span{font-size:11px;letter-spacing:2px;opacity:.7}
+.panel{position:absolute;left:24px;bottom:22px;display:flex;flex-direction:column;gap:8px;pointer-events:auto;background:rgba(12,16,13,.42);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:12px 14px;max-width:min(760px,calc(100vw - 48px))}
+.grp{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.grp label{width:72px;font-size:10.5px;letter-spacing:1.5px;text-transform:uppercase;opacity:.6}
+button{background:rgba(255,255,255,.06);color:#eef0ea;border:1px solid rgba(255,255,255,.12);border-radius:7px;padding:5px 10px;font:inherit;font-size:12px;cursor:pointer}
+button:hover{border-color:rgba(227,163,59,.8)}button.on{background:rgba(227,163,59,.22);border-color:rgba(227,163,59,.9)}
+input[type=range]{width:220px;accent-color:#e3a33b}
+#state{position:absolute;right:26px;bottom:24px;font-size:11px;letter-spacing:1px;opacity:.65;text-align:right;text-shadow:0 1px 6px rgba(0,0,0,.7)}
+#scope{position:fixed;inset:0;pointer-events:none}#scope svg{width:100%;height:100%}
+#scope.hidden{display:none}.scopeinfo{position:absolute;left:50%;bottom:4.5%;transform:translateX(-50%);font-size:11px;letter-spacing:1.5px;opacity:.75}
+#load{position:fixed;inset:0;background:#070907;display:flex;align-items:center;justify-content:center;transition:opacity 1.2s}
+#load div{display:flex;flex-direction:column;gap:10px;align-items:center;letter-spacing:5px}#load b{font-size:20px;font-weight:600}#load span{font-size:11px;letter-spacing:2px;opacity:.6}
+#load i{display:block;width:260px;height:2px;background:rgba(255,255,255,.1)}#load em{display:block;height:100%;width:0;background:#e3a33b;transition:width .3s}

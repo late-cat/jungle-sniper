@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jungle Sniper: hero tiger test</title>
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.187.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.187.0/examples/jsm/"}}</script>
+</head><body>
+<canvas id="c"></canvas>
+<div id="scope" class="hidden">
+  <svg viewBox="-500 -500 1000 1000" preserveAspectRatio="xMidYMid slice">
+    <defs><mask id="m"><rect x="-2000" y="-2000" width="4000" height="4000" fill="white"/><circle r="430" fill="black"/></mask>
+      <radialGradient id="lens" r="0.5"><stop offset="0.82" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.85"/></radialGradient></defs>
+    <rect x="-2000" y="-2000" width="4000" height="4000" fill="#050605" mask="url(#m)"/>
+    <circle r="431" fill="url(#lens)"/>
+    <g stroke="#0b0b0b" stroke-width="2.2" fill="none">
+      <line x1="-430" y1="0" x2="-28" y2="0"/><line x1="28" y1="0" x2="430" y2="0"/>
+      <line x1="0" y1="-430" x2="0" y2="-28"/><line x1="0" y1="28" x2="0" y2="430"/>
+      <line x1="-430" y1="0" x2="-160" y2="0" stroke-width="7"/><line x1="160" y1="0" x2="430" y2="0" stroke-width="7"/>
+      <line x1="0" y1="160" x2="0" y2="430" stroke-width="7"/>
+    </g>
+    <g fill="#0b0b0b">
+      <circle cx="0" cy="52" r="3.2"/><circle cx="0" cy="96" r="3.2"/><circle cx="0" cy="134" r="3.2"/>
+      <circle cx="-52" cy="0" r="3"/><circle cx="52" cy="0" r="3"/><circle cx="-96" cy="0" r="3"/><circle cx="96" cy="0" r="3"/>
+    </g>
+    <circle r="1.6" fill="#c0301e"/>
+  </svg>
+  <div class="scopeinfo"><span id="zoomv">8x</span> · <span id="rangev">90 m</span> · hold Shift to steady · scroll to zoom</div>
+</div>
+<div id="hud">
+  <div class="title"><b>JUNGLE SNIPER</b><span>hero tiger test · misty dawn</span></div>
+  <div class="panel">
+    <div class="grp"><label>Behaviour</label>
+      <button data-b="calm" class="on">1 Calm</button><button data-b="prowl">2 Prowl</button><button data-b="trot">3 Trot</button><button data-b="charge">4 Charge</button>
+      <button data-b="alert">5 Alert</button><button data-b="roar">6 Roar</button><button data-b="shot">7 Shot</button><button data-b="reset">R Reset</button></div>
+    <div class="grp"><label>Camera</label>
+      <button data-c="orbit" class="on">Orbit</button><button data-c="face">Face</button><button data-c="follow">Follow</button><button data-c="scope">Scope (S)</button></div>
+    <div class="grp"><label>Snarl</label><input id="snarl" type="range" min="0" max="1" step="0.01" value="0"></div>
+    <div class="grp"><label>Sun</label><input id="sun" type="range" min="4" max="60" step="1" value="16"></div>
+  </div>
+  <div id="state"></div>
+</div>
+<div id="load"><div><b>JUNGLE SNIPER</b><span id="loadtxt">loading the jungle…</span><i><em id="bar"></em></i></div></div>
+<script type="module" src="main.js"></script>
+</body></html>
