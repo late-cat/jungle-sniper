@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jungle Sniper · Tiger Ridge</title>
+<link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<!-- scope and binocular overlays -->
+<svg id="reticle" class="hide"></svg>
+<div id="scopeInfo" class="hide"><span id="zoomRead">4.0×</span><span id="zeroRead">ZERO 100</span><span id="rangeRead"></span><span id="thermalRead" class="hide">THERMAL</span><span id="windScope"></span><span id="bearRead"></span></div>
+<div id="binoTags" class="hide"></div>
+<div id="breath" class="hide"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" class="track"/><circle cx="20" cy="20" r="17" class="fill" id="breathFill"/></svg><span>BREATH</span></div>
+
+<!-- hunt HUD -->
+<div id="hud" class="hide">
+  <div id="topRight"><div id="timer">5:00</div><div id="huntName"></div><div id="statsLine"></div></div>
+  <div id="compass"><div id="compassStrip"></div><div id="compassMarks"></div><i id="compassNeedle"></i><div id="bearingRead">000°</div></div>
+  <div id="spotted"></div>
+  <div id="feed"></div>
+  <div id="objList"></div>
+  <div id="bottomRight">
+    <div id="windBox"><svg viewBox="0 0 40 40" id="windArrow"><circle cx="20" cy="20" r="18"/><path d="M20 6 L25 18 L21 16 L21 33 L19 33 L19 16 L15 18 Z"/></svg><div><div class="lbl">WIND</div><div id="windText">Light</div></div></div>
+    <div id="moneyBox"><div class="lbl">EARNED</div><div id="money">$0</div><div id="targetBar"><i></i></div><div id="targetText">Target $400</div></div>
+    <div id="ammoBox"><div id="ammoIcons"></div><div id="ammoText">4 / 8</div><div id="rifleName"></div></div>
+  </div>
+  <div id="dot"></div>
+  <div id="reloadRing" class="hide"><svg viewBox="0 0 40 40"><circle class="track" cx="20" cy="20" r="17"/><circle class="fill" cx="20" cy="20" r="17"/></svg><span id="reloadText">RELOADING</span></div>
+  <div id="ammoHint" class="hide"></div>
+  <div id="keys"><b>Right-click / Space</b> scope <b>Wheel</b> zoom <b>Z</b> zero <b>L</b> illum <b>Shift</b> breath <b>B</b> binoculars <b>R</b> reload <b>H</b> HUD <b>Esc</b> pause</div>
+  <div id="toast"></div>
+  <div id="shotCard"></div>
+</div>
+<div id="aimPrompt" class="hide"><div>Click to take aim</div><small>Mouse to look · the hide faces the valley</small></div>
+<div id="letterbox" class="hide"><i></i><i></i></div>
+<div id="camSkip" class="hide">Click to skip</div>
+
+<!-- screens -->
+<div id="loading" class="screen show">
+  <div class="loadInner">
+    <div class="brand"><svg class="emblem" viewBox="0 0 64 72" aria-hidden="true"><path class="sh" d="M32 3 L59 13 V36 C59 52 47 63 32 69 C17 63 5 52 5 36 V13 Z"/><path class="sh2" d="M32 9 L53 17 V36 C53 49 44 58 32 63 C20 58 11 49 11 36 V17 Z"/><path class="claw" d="M22 22 C26 34 25 46 20 56"/><path class="claw" d="M32 19 C36 33 35 47 30 59"/><path class="claw" d="M42 22 C46 34 45 46 40 56"/></svg><h1>JUNGLE SNIPER</h1><h2>TIGER RIDGE</h2></div>
+    <div class="bar"><i id="loadBar"></i></div>
+    <div id="loadText">Preparing the valley…</div>
+    <p class="tip" id="loadTip"></p>
+  </div>
+</div>
+
+<div id="title" class="screen">
+  <div class="titleInner">
+    <div class="brand big"><svg class="emblem" viewBox="0 0 64 72" aria-hidden="true"><path class="sh" d="M32 3 L59 13 V36 C59 52 47 63 32 69 C17 63 5 52 5 36 V13 Z"/><path class="sh2" d="M32 9 L53 17 V36 C53 49 44 58 32 63 C20 58 11 49 11 36 V17 Z"/><path class="claw" d="M22 22 C26 34 25 46 20 56"/><path class="claw" d="M32 19 C36 33 35 47 30 59"/><path class="claw" d="M42 22 C46 34 45 46 40 56"/></svg><h1>JUNGLE SNIPER</h1><h2>TIGER RIDGE</h2></div>
+    <nav class="menu main">
+      <button data-act="continue" id="btnContinue" class="primary"><span>Continue</span><small id="contSub"></small></button>
+      <button data-act="begin" id="btnBegin"><span>Hunts</span><small>The valley map</small></button>
+      <button data-act="shop"><span>Outfitter</span><small>Scopes, rifles, gear</small></button>
+      <button data-act="guide"><span>Field Guide</span><small>Animals, values, where to aim</small></button>
+      <button data-act="records"><span>Trophy Room</span><small>Your records</small></button>
+      <div class="menuRow"><button data-act="settings">Settings</button><button data-act="controls">Controls</button><button data-act="credits">Credits</button></div>
+    </nav>
+    <div class="titleBar"><span id="tbFunds"></span><span id="tbRank"></span><span id="tbStars"></span><button data-act="newGame" class="link">New game</button><span class="ver">v0.9</span></div>
+    <div class="titleFoot">Wait. Watch. One clean shot.</div>
+  </div>
+</div>
+
+<div id="map" class="screen">
+  <div class="panel mapPanel">
+    <header><div><div class="kicker">FIVE HUNTING GROUNDS</div><h3>Choose a hunt</h3></div><div class="wallet"><span class="lbl">FUNDS</span><span id="mapMoney">$0</span></div></header>
+    <div class="mapBody">
+      <div class="mapCanvasWrap"><canvas id="mapCanvas" width="720" height="720"></canvas><div class="mapCap"><div class="kicker" id="mapKicker"></div><div id="mapName"></div><div id="mapText"></div></div></div>
+      <div id="huntList"></div>
+    </div>
+    <footer><button data-act="shop" class="ghost">Outfitter</button><button data-act="toTitle" class="ghost">Back</button></footer>
+  </div>
+</div>
+
+<div id="brief" class="screen">
+  <div class="panel briefPanel">
+    <div class="kicker" id="briefKicker">HUNT 1</div>
+    <h3 id="briefName"></h3>
+    <div class="briefTime" id="briefTime"></div>
+    <div class="briefGrid">
+      <div><div class="lbl">TARGET</div><div class="big" id="briefTarget"></div></div>
+      <div><div class="lbl">ROUNDS</div><div class="big" id="briefAmmo"></div></div>
+      <div><div class="lbl">TIME</div><div class="big" id="briefDur"></div></div>
+      <div><div class="lbl">WIND</div><div class="big" id="briefWind"></div></div>
+    </div>
+    <div class="lbl">OBJECTIVES</div>
+    <ul id="briefObj"></ul>
+    <div class="lbl">EXPECTED IN THE VALLEY</div>
+    <div id="briefAnimals"></div>
+    <footer><button data-act="toMap" class="ghost">Back</button><button data-act="startHunt" class="primary">Start hunt</button></footer>
+  </div>
+</div>
+
+<div id="results" class="screen">
+  <div class="panel resPanel">
+    <div class="kicker" id="resKicker">HUNT COMPLETE</div>
+    <h3 id="resName"></h3>
+    <div id="resStars"></div>
+    <div class="resGrid">
+      <div><div class="lbl">EARNED</div><div class="big" id="resMoney"></div></div>
+      <div><div class="lbl">SHOTS · HITS</div><div class="big" id="resShots"></div></div>
+      <div><div class="lbl">LONGEST</div><div class="big" id="resLong"></div></div>
+    </div>
+    <ul id="resObj"></ul>
+    <div id="resBest"></div>
+    <footer><button data-act="retry" class="ghost">Retry hunt</button><button data-act="toShop" class="primary" id="resContinue">Continue</button></footer>
+  </div>
+</div>
+
+<div id="shop" class="screen">
+  <div class="panel shopPanel">
+    <header><div><div class="kicker">OUTFITTER</div><h3>Prepare for the next hunt</h3></div><div class="wallet"><span class="lbl">FUNDS</span><span id="shopMoney">$0</span></div></header>
+    <div class="shopBody">
+      <div class="turn"><canvas id="turnCanvas"></canvas><div id="turnName"></div><div id="turnStats"></div></div>
+      <div id="shopList"></div>
+    </div>
+    <footer><button data-act="toMap" class="primary">To the valley map</button></footer>
+  </div>
+</div>
+
+<div id="pause" class="screen">
+  <div class="panel pausePanel">
+    <div class="pauseGrid">
+      <div>
+        <div class="kicker">PAUSED</div><h3 id="pauseHunt"></h3>
+        <nav class="menu small">
+          <button data-act="resume" class="primary">Resume</button>
+          <button data-act="restart">Restart hunt</button>
+          <button data-act="settings">Settings</button>
+          <button data-act="controls">Controls</button>
+          <button data-act="guide">Field Guide</button>
+          <button data-act="endHunt">End hunt and bank earnings</button>
+          <button data-act="quitMap">Quit to map</button>
+          <button data-act="quitTitle">Quit to title</button>
+        </nav>
+      </div>
+      <div class="pauseInfo">
+        <div class="lbl">THIS HUNT</div>
+        <div class="pStats"><div><div class="lbl">EARNED</div><div class="big" id="pEarned"></div></div><div><div class="lbl">TIME LEFT</div><div class="big" id="pTime"></div></div><div><div class="lbl">AMMO</div><div class="big" id="pAmmo"></div></div><div><div class="lbl">ACCURACY</div><div class="big" id="pAcc"></div></div></div>
+        <div class="lbl">OBJECTIVES</div><ul id="pObj"></ul>
+        <div class="lbl">WIND</div><div id="pWind" class="pLine"></div>
+        <div class="lbl">TAKEN</div><div id="pTaken" class="pLine"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="settings" class="screen">
+  <div class="panel setPanel">
+    <div class="kicker">SETTINGS</div><h3>Options</h3>
+    <div class="tabs" id="setTabs"><button data-tab="graphics" class="on">Graphics</button><button data-tab="gameplay">Gameplay</button><button data-tab="controlsT">Controls</button><button data-tab="audio">Audio</button><button data-tab="hudT">HUD</button></div>
+    <div class="tab on" data-tab="graphics">
+      <label>Quality preset <select id="setQuality"><option value="auto">Auto</option><option value="high">High (desktop GPU)</option><option value="medium">Medium (laptop)</option><option value="low">Low</option></select></label>
+      <label>Render resolution <span class="rv"><input type="range" id="setScale" min="0.5" max="1" step="0.05"><output id="oScale"></output></span></label>
+      <label>Dynamic resolution <input type="checkbox" id="setDynRes"></label>
+      <label>Shadows <input type="checkbox" id="setShadows"></label>
+      <label>Bloom <select id="setBloom"><option value="auto">By preset</option><option value="on">On</option><option value="off">Off</option></select></label>
+      <label>Brightness <span class="rv"><input type="range" id="setBright" min="0.7" max="1.4" step="0.05"><output id="oBright"></output></span></label>
+      <label>Field of view <span class="rv"><input type="range" id="setFov" min="45" max="75" step="1"><output id="oFov"></output></span></label>
+      <label>Frame rate counter <input type="checkbox" id="setFps"></label>
+    </div>
+    <div class="tab" data-tab="gameplay">
+      <label>Bullet camera <select id="setBulletCam"><option value="sometimes">Sometimes (big moments)</option><option value="always">Every killing shot</option><option value="never">Never</option></select></label>
+      <label>Scope <select id="setScopeMode"><option value="toggle">Toggle (press to raise / lower)</option><option value="hold">Hold (raised while held)</option></select></label>
+      <label>Drop correction (the scope zeroes for the range under the reticle) <input type="checkbox" id="setDrop"></label>
+      <label>Reload when the magazine is empty <input type="checkbox" id="setAutoReload"></label>
+      <label>Shot report card <input type="checkbox" id="setShotCard"></label>
+      <label>Blood and wounds <input type="checkbox" id="setBlood"></label>
+      <label>Bullet trail through the scope <input type="checkbox" id="setTrail"></label>
+    </div>
+    <div class="tab" data-tab="controlsT">
+      <label>Mouse sensitivity <span class="rv"><input type="range" id="setSens" min="0.3" max="2.5" step="0.05"><output id="oSens"></output></span></label>
+      <label>Scope and binocular sensitivity <span class="rv"><input type="range" id="setScopeSens" min="0.4" max="1.6" step="0.05"><output id="oScopeSens"></output></span></label>
+      <label>Invert vertical look <input type="checkbox" id="setInvert"></label>
+      <div class="keyList" id="keyList2"></div>
+    </div>
+    <div class="tab" data-tab="audio">
+      <label>Master volume <span class="rv"><input type="range" id="setVol" min="0" max="1" step="0.05"><output id="oVol"></output></span></label>
+      <label>Ambience (jungle, wind, rain) <span class="rv"><input type="range" id="setAmb" min="0" max="1.5" step="0.05"><output id="oAmb"></output></span></label>
+      <label>Effects (rifle, animals) <span class="rv"><input type="range" id="setSfx" min="0" max="1.5" step="0.05"><output id="oSfx"></output></span></label>
+      <label>Menu sounds <span class="rv"><input type="range" id="setUi" min="0" max="1.5" step="0.05"><output id="oUi"></output></span></label>
+    </div>
+    <div class="tab" data-tab="hudT">
+      <label>HUD <select id="setHud"><option value="full">Full</option><option value="minimal">Minimal</option><option value="off">Off (immersive)</option></select></label>
+      <label>HUD size <span class="rv"><input type="range" id="setHudScale" min="0.8" max="1.3" step="0.05"><output id="oHud"></output></span></label>
+      <label>Compass <input type="checkbox" id="setCompass"></label>
+      <label>Animal markers <input type="checkbox" id="setMarkers"></label>
+      <label>Spotted list <input type="checkbox" id="setSpotted"></label>
+      <label>Event feed <input type="checkbox" id="setFeed"></label>
+      <label>Key hints <input type="checkbox" id="setHints"></label>
+    </div>
+    <footer><button data-act="resetSettings" class="ghost">Reset to defaults</button><button data-act="closeSettings" class="primary">Done</button></footer>
+  </div>
+</div>
+
+<div id="guide" class="screen">
+  <div class="panel guidePanel">
+    <header><div><div class="kicker">FIELD GUIDE</div><h3>Animals of Tiger Ridge</h3></div></header>
+    <div class="guideBody">
+      <div id="guideList"></div>
+      <div class="turn guideTurn"><canvas id="guideCanvas"></canvas><div id="guideName"></div></div>
+      <div id="guideText"></div>
+    </div>
+    <footer><button data-act="closeGuide" class="primary">Back</button></footer>
+  </div>
+</div>
+
+<div id="controls" class="screen">
+  <div class="panel controlsPanel">
+    <div class="kicker">CONTROLS</div><h3>Keys and mouse</h3>
+    <div class="keyList" id="keyList"></div>
+    <footer><button data-act="closeControls" class="primary">Back</button></footer>
+  </div>
+</div>
+
+<div id="confirm" class="screen">
+  <div class="panel confirmPanel">
+    <div class="kicker">NEW GAME</div><h3>Start over?</h3>
+    <p class="confirmText">Your funds, gear, stars and records will be cleared. Settings are kept. This cannot be undone.</p>
+    <footer><button data-act="toTitle" class="ghost">Cancel</button><button data-act="confirmNew" class="primary">Start over</button></footer>
+  </div>
+</div>
+
+<div id="trophy" class="screen">
+  <div class="panel trophyPanel">
+    <div class="kicker">TROPHY ROOM</div><h3>Tiger Ridge</h3>
+    <div class="trophyBody">
+      <div class="turn"><canvas id="trophyCanvas"></canvas><div id="trophyName"></div></div>
+      <div>
+        <div id="rank"></div>
+        <div class="resGrid">
+          <div><div class="lbl">TOTAL EARNED</div><div class="big" id="trMoney"></div></div>
+          <div><div class="lbl">LONGEST SHOT</div><div class="big" id="trLong"></div></div>
+          <div><div class="lbl">VITAL STREAK</div><div class="big" id="trStreak"></div></div>
+          <div><div class="lbl">STARS</div><div class="big" id="trStars"></div></div>
+        </div>
+        <div class="lbl">TAKEN</div>
+        <div id="trList"></div>
+      </div>
+    </div>
+    <footer><button data-act="toTitle" class="primary">Return to title</button></footer>
+  </div>
+</div>
+
+<div id="credits" class="screen">
+  <div class="panel creditsPanel">
+    <div class="kicker">CREDITS</div><h3>Made with</h3>
+    <div id="creditList"></div>
+    <footer><button data-act="toTitle" class="primary">Back</button></footer>
+  </div>
+</div>
+
+<div id="veil"></div>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
