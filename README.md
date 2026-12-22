@@ -1,5 +1,7 @@
 # Jungle Sniper
 
+**Play live:** https://jungle-sniper.pages.dev/
+
 A 3D first-person jungle hunting game built with Three.js and Vite. Hunt across five distinct jungle maps spanning dawn, noon, monsoon storm, dusk, and night with realistic ballistics, variable-zoom optics, dynamic weather, animated wildlife, and spatial jungle ambience.
 
 ![Jungle Sniper title view](docs/review_r2/after_title.jpg)
