@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<!-- Dev-only model look check (server headless Chrome): /tools/preview.html?m=/assets-src/sketchfab/x.glb&bg=1 -->
+<html><head><meta charset="utf-8"><style>body{margin:0;background:#888}</style></head><body>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
+const q = new URLSearchParams(location.search);
+const r = new THREE.WebGLRenderer({ antialias: true }); r.setSize(innerWidth, innerHeight); r.toneMapping = THREE.AgXToneMapping; r.shadowMap.enabled = true; document.body.appendChild(r.domElement);
+const sc = new THREE.Scene(), cam = new THREE.PerspectiveCamera(35, innerWidth / innerHeight, 0.05, 2000);
+const hdr = await new RGBELoader().loadAsync('/hdri/' + (q.get('hdr') || 'kiara_1_dawn_2k.hdr')); hdr.mapping = THREE.EquirectangularReflectionMapping; sc.environment = hdr; sc.background = new THREE.Color(0x9aa4a8);
+const sun = new THREE.DirectionalLight(0xfff1dd, 2.4); sun.position.set(30, 50, 20); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -60, right: 60, top: 60, bottom: -60, far: 300 }); sc.add(sun);
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), new THREE.MeshStandardMaterial({ color: 0x3d3a2a, roughness: 1 })); ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; sc.add(ground);
+const g = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(q.get('m'));
+const root = g.scene; root.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; const m = o.material; if (m.transparent && m.map) { m.transparent = false; m.alphaTest = 0.4; m.alphaToCoverage = true; } } });
+if (q.get('solo')) { const keep = q.get('solo').split(','); root.traverse(o => { if (o.isMesh && !keep.includes(o.name)) o.visible = false; }); } // dev: show only these meshes
+sc.add(root); root.updateMatrixWorld(true);
+const box = new THREE.Box3().setFromObject(root), size = box.getSize(new THREE.Vector3()), c = box.getCenter(new THREE.Vector3());
+root.position.y -= box.min.y;
+const az = +(q.get('az') || 0.6), el = +(q.get('el') || 0.15), d = Math.max(size.x, size.y, size.z) * +(q.get('d') || 1.25);
+cam.position.set(c.x + Math.sin(az) * d, size.y * 0.5 + d * el, c.z + Math.cos(az) * d); cam.lookAt(c.x, size.y * 0.45, c.z);
+const info = []; root.traverse(o => { if (o.isMesh) { o.updateMatrixWorld(); const b = new THREE.Box3().setFromObject(o); info.push(o.name + ' ' + b.getSize(new THREE.Vector3()).toArray().map(v => v.toFixed(1)).join('x') + ' @' + b.getCenter(new THREE.Vector3()).toArray().map(v => v.toFixed(1)).join(',')); } });
+window.INFO = { size: size.toArray(), info };
+r.render(sc, cam); window.READY = true;
+</script></body></html>

@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<!-- Dev-only: a first-person animated model's clip as a contact sheet of frames (server headless Chrome).
+     /tools/animview.html?m=/assets-src/sketchfab/x.glb&t0=0&t1=6.8&n=18&fov=55&cz=0 -->
+<html><head><meta charset="utf-8"><style>body{margin:0;background:#777}</style></head><body>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
+const q = new URLSearchParams(location.search);
+const W = innerWidth, H = innerHeight, n = +(q.get('n') || 18), cols = +(q.get('cols') || 6), rows = Math.ceil(n / cols);
+const r = new THREE.WebGLRenderer({ antialias: true }); r.setSize(W, H); r.toneMapping = THREE.AgXToneMapping; r.setScissorTest(true); document.body.appendChild(r.domElement);
+const sc = new THREE.Scene(); sc.background = new THREE.Color(0x8a9a8a);
+const hdr = await new RGBELoader().loadAsync('/hdri/' + (q.get('hdr') || 'kiara_1_dawn_2k.hdr')); hdr.mapping = THREE.EquirectangularReflectionMapping; sc.environment = hdr;
+sc.add(new THREE.DirectionalLight(0xffffff, 1.5));
+const g = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(q.get('m'));
+sc.add(g.scene); g.scene.traverse(o => { if (o.isMesh) o.frustumCulled = false; });
+const mixer = new THREE.AnimationMixer(g.scene), clip = g.animations[0], act = mixer.clipAction(clip); act.play();
+const cam = new THREE.PerspectiveCamera(+(q.get('fov') || 55), (W / cols) / (H / rows), 0.01, 1000);
+// camera: the glTF camera if the file has one, else at the origin looking along the given axis
+const cams = []; g.scene.traverse(o => { if (o.isCamera) cams.push(o); });
+const look = q.get('look') || '0,0,1', pos = (q.get('pos') || '0,0,0').split(',').map(Number);
+cam.position.set(...pos); cam.lookAt(new THREE.Vector3(...look.split(',').map(Number)).add(cam.position));
+const t0 = +(q.get('t0') || 0), t1 = +(q.get('t1') || clip.duration);
+const info = { clip: clip.name, dur: clip.duration, cams: cams.map(c => c.name), tracks: clip.tracks.length, nodes: [] };
+g.scene.traverse(o => { if (o.isMesh) info.nodes.push(o.name); });
+mixer.setTime(t0); g.scene.updateMatrixWorld(true); { const b = new THREE.Box3().setFromObject(g.scene); info.box = [b.min.toArray().map(v => +v.toFixed(2)), b.max.toArray().map(v => +v.toFixed(2))]; const bones = {}; g.scene.traverse(o => { if (o.isBone && /wrist|arm_0|camera|cam/i.test(o.name)) bones[o.name] = o.getWorldPosition(new THREE.Vector3()).toArray().map(v => +v.toFixed(2)); }); info.bones = bones; info.mesh = {}; g.scene.traverse(o => { if (o.isMesh) { const b = new THREE.Box3().setFromObject(o); info.mesh[o.name] = [b.min.toArray().map(v => Math.round(v)), b.max.toArray().map(v => Math.round(v))]; } }); }
+for (let i = 0; i < n; i++) {
+  const t = t0 + (t1 - t0) * i / Math.max(1, n - 1); mixer.setTime(t);
+  const c = cams[0] && q.get('usecam') ? cams[0] : cam; if (c !== cam) { c.aspect = cam.aspect; c.updateProjectionMatrix(); }
+  const x = (i % cols) * W / cols, y = H - (Math.floor(i / cols) + 1) * H / rows;
+  r.setViewport(x, y, W / cols, H / rows); r.setScissor(x, y, W / cols, H / rows); r.render(sc, c);
+}
+if (q.get('track')) { // motion table: bolt and magazine offsets from their rest pose, the rifle's turn, the hands
+  const byName = n => { let f = null; g.scene.traverse(o => { if (!f && o.name === n) f = o; }); return f; };
+  const bolt = byName('bolt_sniper_0'), mag = byName('mag_sniper_0'), base = byName('base_sniper_0'), lw = byName('L_wrist_03'), rw = byName('R_wrist_027');
+  mixer.setTime(0); g.scene.updateMatrixWorld(true);
+  const W = o => o.getWorldPosition(new THREE.Vector3()), Q = o => o.getWorldQuaternion(new THREE.Quaternion());
+  const bp0 = bolt.position.clone(), bq0 = bolt.quaternion.clone(), mp0 = mag.position.clone(), baseQ0 = Q(base), baseP0 = W(base);
+  const rows = [];
+  for (let t = 0; t <= clip.duration + 1e-6; t += 0.05) { mixer.setTime(t); g.scene.updateMatrixWorld(true);
+    rows.push([t.toFixed(2), bolt.position.distanceTo(bp0).toFixed(2), (bolt.quaternion.angleTo(bq0) * 57.3).toFixed(0), mag.position.distanceTo(mp0).toFixed(2), (Q(base).angleTo(baseQ0) * 57.3).toFixed(0), W(base).distanceTo(baseP0).toFixed(1), W(lw).toArray().map(v => v.toFixed(0)).join(','), W(rw).toArray().map(v => v.toFixed(0)).join(',')].join(' ')); }
+  info.table = rows.join('\n'); info.boltParent = bolt.parent?.name; info.magParent = mag.parent?.name; info.boltRest = [bp0.toArray(), bq0.toArray()];
+}
+window.INFO = info; window.READY = true;
+</script></body></html>
