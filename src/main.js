@@ -665,5 +665,5 @@ class Game {
 }
 
 window.game = new Game();
-// VibeDock: only time in control of the game counts as play. The owner is the address that lists the game.
-window.VibeDock?.init({ owner: 'GAD5IUU4QR2JX5CIK7GUEQEPIXTQ43PS3RMPD5NSCVICUQ2ZCE6UUV32', isPlaying: () => (window.game.state === 'hunt' && !!document.pointerLockElement) || window.game.state === 'bulletcam' });
+// VibeDock: the meter runs from the paid pass on, menus too. Only loading and pauses are free. The owner is the address that lists the game.
+window.VibeDock?.init({ owner: 'GAD5IUU4QR2JX5CIK7GUEQEPIXTQ43PS3RMPD5NSCVICUQ2ZCE6UUV32', isPlaying: () => !['loading', 'pause'].includes(window.game.state) });
