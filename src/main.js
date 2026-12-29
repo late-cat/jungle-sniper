@@ -665,3 +665,5 @@ class Game {
 }
 
 window.game = new Game();
+// VibeDock: only time in control of the game counts as play. Does nothing outside VibeDock.
+window.VibeDock?.init({ isPlaying: () => (window.game.state === 'hunt' && !!document.pointerLockElement) || window.game.state === 'bulletcam' });
